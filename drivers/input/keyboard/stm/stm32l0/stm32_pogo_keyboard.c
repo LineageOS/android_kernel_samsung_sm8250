@@ -67,6 +67,7 @@ struct stm32_keypad_dev {
 	struct stm32_keypad_dtdata		*dtdata;
 	int					*key_state;
 	struct notifier_block			pogo_nb;
+	bool					folded;
 	char					key_name[714][10];
 };
 
@@ -438,9 +439,37 @@ static int stm32_kpd_pogo_notifier(struct notifier_block *nb,
 
 	switch (action) {
 	case POGO_NOTIFIER_ID_ATTACHED:
+		stm32->folded = false;
 		stm32_keypad_set_input_dev(stm32, pogo_data.module_id);
 		break;
+	case POGO_NOTIFIER_EVENTID_HALL:
+		if (pogo_data.size != 1 || !pogo_data.data)
+			break;
+
+		/*
+		 * The MCU stops sending key events while the keyboard is folded
+		 * back. Remove the input device so userspace no longer sees a
+		 * physical keyboard (and shows the on-screen one), and bring it
+		 * back once the keyboard leaves that position.
+		 */
+		if (pogo_data.data[0] == E_LID_360 && !stm32->folded) {
+			stm32->folded = true;
+			stm32_release_all_key(stm32);
+			if (stm32->input_dev) {
+				input_unregister_device(stm32->input_dev);
+				stm32->input_dev = NULL;
+				input_info(true, &stm32->pdev->dev,
+						"%s: folded back, input dev unregistered\n", __func__);
+			}
+		} else if (pogo_data.data[0] != E_LID_360 && stm32->folded) {
+			stm32->folded = false;
+			stm32_keypad_set_input_dev(stm32, pogo_data.module_id);
+			input_info(true, &stm32->pdev->dev,
+					"%s: unfolded, input dev registered\n", __func__);
+		}
+		break;
 	case POGO_NOTIFIER_ID_DETACHED:
+		stm32->folded = false;
 		stm32_release_all_key(stm32);
 		if (stm32->input_dev) {
 			input_unregister_device(stm32->input_dev);
