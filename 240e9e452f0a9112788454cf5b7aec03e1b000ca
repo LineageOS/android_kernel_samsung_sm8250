@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b5706e9_ba4c9933",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 13648
+      },
+      "writtenOn": "2026-11-28T12:12:20Z",
+      "side": 1,
+      "message": "Pending https://review.lineageos.org/q/topic:%22sdm845-kernel-4.19%22 merge.",
+      "revId": "240e9e452f0a9112788454cf5b7aec03e1b000ca",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
