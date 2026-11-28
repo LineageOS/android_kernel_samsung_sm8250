@@ -25,12 +25,6 @@
 #include <linux/sec_class.h>
 #include "stm/stm32l0/stm32_pogo_i2c.h"
 
-enum LID_POSITION {
-	E_LID_0 = 1,
-	E_LID_NORMAL = 2,
-	E_LID_360 = 3,
-};
-
 enum LOGICAL_HALL_STATUS
 {
 	LOGICAL_HALL_OPEN = 0,
@@ -61,11 +55,19 @@ static ssize_t hall_logical_detect_show(struct device *dev,
 }
 static DEVICE_ATTR(hall_logical_detect, 0444, hall_logical_detect_show, NULL);
 
+static void hall_logical_report(struct input_dev *input)
+{
+	input_report_switch(input, SW_LID,
+			hall_logical_status == LOGICAL_HALL_CLOSE);
+	input_report_switch(input, SW_TABLET_MODE,
+			hall_logical_status == LOGICAL_HALL_BACK);
+	input_sync(input);
+}
+
 static int hall_logical_open(struct input_dev *input)
 {
 	/* Report current state of buttons that are connected to GPIOs */
-	input_report_switch(input, SW_LID, hall_logical_status);
-	input_sync(input);
+	hall_logical_report(input);
 
 	return 0;
 }
@@ -91,8 +93,7 @@ static int logical_hallic_notifier_handler(struct notifier_block *nb,
 	switch (action) {
 	case POGO_NOTIFIER_ID_DETACHED:
 		hall_logical_status = LOGICAL_HALL_OPEN;
-		input_report_switch(logical_hall_dev->input, SW_LID, hall_logical_status);
-		input_sync(logical_hall_dev->input);
+		hall_logical_report(logical_hall_dev->input);
 		break;
 	case POGO_NOTIFIER_EVENTID_HALL:
 		if (pogo_data.size != 1) {
@@ -105,13 +106,17 @@ static int logical_hallic_notifier_handler(struct notifier_block *nb,
 		if (hall_status == E_LID_0) {
 			hall_logical_status = LOGICAL_HALL_CLOSE;
 			input_info(true, &logical_hall_dev->input->dev, "%s hall_status = %d (CLOSE)\n", __func__, hall_status);
-			input_report_switch(logical_hall_dev->input, SW_LID, hall_logical_status);
-			input_sync(logical_hall_dev->input);
+			hall_logical_report(logical_hall_dev->input);
 		} else if (hall_status == E_LID_NORMAL) {
 			hall_logical_status = LOGICAL_HALL_OPEN;
 			input_info(true, &logical_hall_dev->input->dev, "%s hall_status = %d (NORMAL)\n", __func__, hall_status);
-			input_report_switch(logical_hall_dev->input, SW_LID, hall_logical_status);
-			input_sync(logical_hall_dev->input);
+			hall_logical_report(logical_hall_dev->input);
+		} else if (hall_status == E_LID_360) {
+			hall_logical_status = LOGICAL_HALL_BACK;
+			input_info(true, &logical_hall_dev->input->dev, "%s hall_status = %d (BACK)\n", __func__, hall_status);
+			hall_logical_report(logical_hall_dev->input);
+		} else {
+			input_info(true, &logical_hall_dev->input->dev, "%s hall_status = %d (unknown)\n", __func__, hall_status);
 		}
 		
 		break;
@@ -163,6 +168,7 @@ static int hall_logical_probe(struct platform_device *pdev)
 
 	input->evbit[0] |= BIT_MASK(EV_SW);
 	input_set_capability(input, EV_SW, SW_LID);
+	input_set_capability(input, EV_SW, SW_TABLET_MODE);
 
 	input->open = hall_logical_open;
 	input->close = hall_logical_close;
@@ -193,7 +199,7 @@ static int hall_logical_probe(struct platform_device *pdev)
 	pogo_notifier_register(&ddata->pogo_nb,
 			logical_hallic_notifier_handler, POGO_NOTIFY_DEV_HALLIC);
 
-	input_report_switch(input, SW_LID, hall_logical_status);
+	hall_logical_report(input);
 
 	pr_info("%s end", __func__);
 	return 0;

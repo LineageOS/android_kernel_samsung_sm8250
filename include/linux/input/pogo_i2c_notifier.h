@@ -18,6 +18,13 @@ enum STM32_ED_ID {
 	ID_HALL = 4,
 };
 
+/* Payload of POGO_NOTIFIER_EVENTID_HALL: cover position reported by the MCU */
+enum LID_POSITION {
+	E_LID_0 = 1,		/* cover closed over the screen */
+	E_LID_NORMAL = 2,	/* keyboard in typing position */
+	E_LID_360 = 3,		/* keyboard folded back behind the tablet */
+};
+
 typedef enum {
 	POGO_NOTIFIER_EVENTID_MCU = ID_MCU,
 	POGO_NOTIFIER_EVENTID_TOUCHPAD = ID_TOUCHPAD,
