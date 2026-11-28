@@ -666,6 +666,19 @@ config MSM_SPCOM
 	  spcom provides clients/server API, although currently only one client
 	  or server is allowed per logical channel.
 
+config MSM_SPCOM_LEGACY
+	depends on QCOM_GLINK
+	bool "Secure Processor Communication over GLINK"
+	help
+	  spcom driver allows loading Secure Processor Applications and
+	  sending messages to Secure Processor Applications.
+	  spcom provides interface to both user space app and kernel driver.
+	  It is using glink as the transport layer, which provides multiple
+	  logical channels over single physical channel.
+	  The physical layer is based on shared memory and interrupts.
+	  spcom provides clients/server API, although currently only one client
+	  or server is allowed per logical channel.
+
 config QSEE_IPC_IRQ
 	bool "QSEE interrupt manager"
 	help
@@ -921,6 +934,15 @@ config QTI_CRYPTO_TZ
 	 performing hardware based file encryption. This means keys are
 	 programmed and managed through SCM calls to TZ where ICE driver
 	 will configure keys.
+
+config QTI_CRYPTO_LEGACY_TZ
+	bool "Use legacy Trustzone ICE key interface"
+	depends on QTI_CRYPTO_TZ
+	help
+	 Say 'Y' on targets whose Trustzone lacks the CE_TYPE ICE key
+	 calls (e.g. SDM845). Keys are programmed with the older
+	 TZ_ES_CONFIG_SET_ICE_KEY call, key slots 0 and 1 are left
+	 reserved for FDE and hardware wrapped keys are not supported.
 
 config MSM_BAM_DMUX
 	bool "BAM Data Mux Driver"
