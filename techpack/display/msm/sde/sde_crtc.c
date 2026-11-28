@@ -42,7 +42,6 @@
 #include "sde_power_handle.h"
 #include "sde_core_perf.h"
 #include "sde_trace.h"
-#include "dsi_display.h"
 
 #if defined(CONFIG_DISPLAY_SAMSUNG) // case 04436106
 #include "ss_dsi_panel_debug.h"
@@ -4981,26 +4980,15 @@ static void
 sde_crtc_fod_atomic_check(struct sde_crtc_state *cstate,
 			  struct plane_state *pstates, int cnt)
 {
-	unsigned int fod_plane_idx, plane_idx;
-	u8 alpha = 0;
+	int plane_idx;
 
-	for (plane_idx = 0; plane_idx < cnt; plane_idx++)
-		if (sde_plane_is_fod_layer(pstates[plane_idx].drm_pstate))
-			break;
-
-	fod_plane_idx = plane_idx;
-	cstate->fod_enabled = fod_plane_idx != cnt;
-
-	if (fod_plane_idx != cnt) {
-		struct dsi_display *display = get_main_display();
-		alpha = dsi_panel_get_fod_dim_alpha(display->panel);
-	}
-
-	cstate->fod_dim_alpha = alpha;
+	cstate->fod_enabled = false;
 
 	for (plane_idx = 0; plane_idx < cnt; plane_idx++) {
-		sde_plane_set_fod_dim_alpha(pstates[plane_idx].sde_pstate,
-				plane_idx == fod_plane_idx ? 0 : alpha);
+		if (sde_plane_is_fod_layer(pstates[plane_idx].drm_pstate)) {
+			cstate->fod_enabled = true;
+			break;
+		}
 	}
 }
 
