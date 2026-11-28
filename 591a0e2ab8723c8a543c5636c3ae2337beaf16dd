@@ -16,6 +16,23 @@
       "message": "We can revert the entire kernel dimming chain (453050). Stock HBM implementation works fine with Samsung biometrics.",
       "revId": "591a0e2ab8723c8a543c5636c3ae2337beaf16dd",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a874d279_83ab9a83",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 33569
+      },
+      "writtenOn": "2026-11-28T16:56:09Z",
+      "side": 1,
+      "message": "Not as a squash of course.",
+      "revId": "591a0e2ab8723c8a543c5636c3ae2337beaf16dd",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
