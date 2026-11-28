@@ -132,6 +132,7 @@ struct stm32_touchpad_dev {
 
 	struct stm32_touchpad_dtdata		*dtdata;
 	struct notifier_block			pogo_nb;
+	bool					folded;
 
 	struct stm32_point_data			prev_touch_info;
 	int					move_count[STM32_TOUCH_MAX_FINGER_NUM];
@@ -695,10 +696,34 @@ static int stm32_touchpad_pogo_notifier(struct notifier_block *nb,
 	mutex_lock(&stm32->dev_lock);
 	switch (action) {
 	case POGO_NOTIFIER_ID_ATTACHED:
+		stm32->folded = false;
 		if (pogo_data.module_id != 1)
 			stm32_touchpad_set_input_dev(stm32);
 		break;
+	case POGO_NOTIFIER_EVENTID_HALL:
+		if (pogo_data.size != 1 || !pogo_data.data)
+			break;
+
+		/* Same as the keypad: hide the touchpad while folded back */
+		if (pogo_data.data[0] == E_LID_360 && !stm32->folded) {
+			stm32->folded = true;
+			stm32_release_all_finger(stm32);
+			if (stm32->input_dev) {
+				input_unregister_device(stm32->input_dev);
+				stm32->input_dev = NULL;
+				input_info(true, &stm32->pdev->dev,
+						"%s: folded back, input dev unregistered\n", __func__);
+			}
+		} else if (pogo_data.data[0] != E_LID_360 && stm32->folded) {
+			stm32->folded = false;
+			if (pogo_data.module_id != 1)
+				stm32_touchpad_set_input_dev(stm32);
+			input_info(true, &stm32->pdev->dev,
+					"%s: unfolded, input dev registered\n", __func__);
+		}
+		break;
 	case POGO_NOTIFIER_ID_DETACHED:
+		stm32->folded = false;
 		stm32_release_all_finger(stm32);
 		if (stm32->input_dev) {
 			input_unregister_device(stm32->input_dev);
