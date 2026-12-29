@@ -1951,6 +1951,9 @@ static int max77705_fg_get_property(struct power_supply *psy,
 
 
 	switch (psp) {
+	case POWER_SUPPLY_PROP_ONLINE:
+		val->intval = fuelgauge->cable_type;
+		break;
 		/* Cell voltage (VCELL, mV) */
 	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
 		val->intval = max77705_get_fuelgauge_value(fuelgauge, FG_VOLTAGE);
