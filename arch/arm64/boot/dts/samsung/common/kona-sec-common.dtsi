@@ -96,6 +96,8 @@
 &sdhc_2 {
 	qcom,clk-rates = <300000 400000 20000000 25000000
 		50000000 100000000 201500000>;
+	resets = <&clock_gcc GCC_SDCC2_BCR>;
+	reset-names = "core_reset";
 };
 
 &ufshc_mem {
