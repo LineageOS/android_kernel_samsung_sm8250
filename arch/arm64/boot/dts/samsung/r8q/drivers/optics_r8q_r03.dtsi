@@ -66,7 +66,7 @@
 		als_torch_pwm: als-torch-pwm {
 			mux {
 				pins = "gpio126";
-				function = "qup10";
+				function = "qup9";
 			};
 
 			config {
