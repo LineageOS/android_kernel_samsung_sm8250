@@ -116,6 +116,10 @@
 	status = "disabled";
 };
 
+&ufshc_mem {
+	force-g4;
+};
+
 /* Camera RBIN set to 500 MB for test */
 &camera_mem {
 	rbin_size = <0x1F400000>;
